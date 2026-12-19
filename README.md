@@ -11,12 +11,12 @@ empty strings. Fallible public methods use unsuffixed `Result[T]` APIs.
 
 ## Requirements and installation
 
-- `lamc` 1.18.0 or newer including 2.x (`>=1.18, <5`).
+- `lamc` 5.0 or newer (`>=5.0, <6`).
 - A reachable Memcached server for runtime operations.
 - Go module downloads on the first build unless dependencies are cached.
 
 ```bash
-lamc install @lam/memcached@2.0.4
+lamc install @lam/memcached@2.1.0
 # or
 lamc install https://github.com/thallium-solutions/lam-memcached.git
 ```
