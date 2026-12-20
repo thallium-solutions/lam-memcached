@@ -124,7 +124,9 @@ python3 tests/run_memcached_tests.py --verbose --require-services
 
 Fixture endpoints are `localhost:11211` (no credentials) and
 `localhost:11212` (SASL PLAIN, `memuser` / `mempass123`; clients without
-these credentials are refused). `test-services.sh` can create
+these credentials are refused); `LAM_TEST_MEMCACHED_ADDR` and
+`LAM_TEST_MEMCACHED_AUTH_ADDR` (`host:port`) point the runner, the tests and
+`test-services.sh` at other ports. `test-services.sh` can create
 those fixtures manually, but test automation should not start external or
 destructive services implicitly. The integration tests call `flush`, so never
 point them at shared or production Memcached instances.

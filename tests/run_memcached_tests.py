@@ -50,11 +50,20 @@ class TestResult:
     message: str
 
 
-PLAIN_SERVICE = Service("unauthenticated memcached", "localhost", 11211)
+def _address(variable: str, default: str) -> tuple[str, int]:
+    """host and port of a fixture: ``variable`` (host:port), else ``default``.
+    The test programs read the same variables."""
+    text = os.environ.get(variable, "") or default
+    host, _, port = text.rpartition(":")
+    if not host or not port.isdigit():
+        raise SystemExit(f"error: {variable}={text!r} is not host:port")
+    return host, int(port)
+
+
+PLAIN_SERVICE = Service("unauthenticated memcached", *_address("LAM_TEST_MEMCACHED_ADDR", "localhost:11211"))
 AUTH_SERVICE = Service(
     "memcached auth fixture",
-    "localhost",
-    11212,
+    *_address("LAM_TEST_MEMCACHED_AUTH_ADDR", "localhost:11212"),
     "username=memuser, password=mempass123",
 )
 

@@ -21,6 +21,7 @@
 # expect: ok
 
 from @lam/memcached import Memcached
+from lamenv import Env
 from lamerrors import Result
 from lamtime import Time
 
@@ -44,7 +45,7 @@ func kind(r: Result) -> str {
 }
 
 func run() -> Result[bool] {
-    m: Memcached = Memcached.connect("localhost:11211")?
+    m: Memcached = Memcached.connect(Env.getOr("LAM_TEST_MEMCACHED_ADDR", "localhost:11211"))?
 
     # ── Keys ────────────────────────────────────────────────────
     k250: str = Prefix + "k" * (250 - len(Prefix))

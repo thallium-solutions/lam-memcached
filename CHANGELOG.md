@@ -2,6 +2,15 @@
 
 All notable changes to `@lam/memcached` are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Tests: `LAM_TEST_MEMCACHED_ADDR` and `LAM_TEST_MEMCACHED_AUTH_ADDR`
+  (`host:port`) move the fixtures off `localhost:11211` / `11212` for the
+  runner, every test program and `test-services.sh` (which now publishes
+  on 127.0.0.1 only), e.g. when 11211 belongs to another project.
+
 ## [2.1.0] - 2026-12-19
 
 ### Changed

@@ -6,11 +6,12 @@
 # expect: stats-nonempty: true
 
 from @lam/memcached import Memcached
+from lamenv import Env
 from lamerrors import Result
 
 func run() -> Result[bool] {
     m: Memcached = Memcached.connect(
-    "localhost:11212",
+    Env.getOr("LAM_TEST_MEMCACHED_AUTH_ADDR", "localhost:11212"),
     username = "memuser",
     password = "mempass123",
     )?

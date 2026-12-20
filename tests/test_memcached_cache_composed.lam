@@ -17,6 +17,7 @@
 # expect: ok
 
 from @lam/memcached import Memcached
+from lamenv import Env
 from lamerrors import Result, Error
 from lamjson import Json
 
@@ -85,7 +86,7 @@ async func readName(cache: ProductCache, id: str) -> Result[str] {
 }
 
 func run() -> Result[bool] {
-    client: Memcached = Memcached.connect("localhost:11211")?
+    client: Memcached = Memcached.connect(Env.getOr("LAM_TEST_MEMCACHED_ADDR", "localhost:11211"))?
     for key in ["product:p-1", "product:p-2", "product:p-3", "loads", "hits", "log"] {
         _ = client.delete(Prefix + key)?
     }

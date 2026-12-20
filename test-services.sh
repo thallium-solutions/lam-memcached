@@ -18,6 +18,9 @@ Starts the two Memcached fixtures used by the @lam/memcached integration tests:
   localhost:11212  SASL PLAIN fixture (memuser / mempass123); connections
                    without these credentials are refused
 
+LAM_TEST_MEMCACHED_ADDR and LAM_TEST_MEMCACHED_AUTH_ADDR (host:port, read by
+the tests too) move them to other ports, e.g. when 11211 is taken.
+
 Containers started by this invocation are stopped when the script exits.
 Already-running services and containers are reused and are never stopped.
 EOF
@@ -136,12 +139,17 @@ if ! docker info >/dev/null 2>&1; then
     exit 1
 fi
 
+PLAIN_ADDR=${LAM_TEST_MEMCACHED_ADDR:-localhost:11211}
+AUTH_ADDR=${LAM_TEST_MEMCACHED_AUTH_ADDR:-localhost:11212}
+PLAIN_PORT=${PLAIN_ADDR##*:}
+AUTH_PORT=${AUTH_ADDR##*:}
+
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-start_service memcached-test 11211 \
-    -p 11211:11211 \
+start_service memcached-test "$PLAIN_PORT" \
+    -p "127.0.0.1:$PLAIN_PORT:11211" \
     memcached:latest
 
 # The official image ignores MEMCACHED_USERNAME/MEMCACHED_PASSWORD: SASL
@@ -153,8 +161,8 @@ printf 'memuser@lam-memcached-auth:mempass123\n' > "$SASL_DIR/memcached-sasl-pwd
 chmod 755 "$SASL_DIR"
 chmod 644 "$SASL_DIR/memcached.conf" "$SASL_DIR/memcached-sasl-pwdb"
 
-start_service memcached-test-auth 11212 \
-    -p 11212:11211 \
+start_service memcached-test-auth "$AUTH_PORT" \
+    -p "127.0.0.1:$AUTH_PORT:11211" \
     --hostname lam-memcached-auth \
     -v "$SASL_DIR:/sasl:ro" \
     -e SASL_CONF_PATH=/sasl \
@@ -167,7 +175,8 @@ cat <<EOF
 [test-services] In another terminal, run:
 
   cd "$ROOT"
-  python3 tests/run_memcached_tests.py --verbose --require-services
+  LAM_TEST_MEMCACHED_ADDR=$PLAIN_ADDR LAM_TEST_MEMCACHED_AUTH_ADDR=$AUTH_ADDR \
+      python3 tests/run_memcached_tests.py --verbose --require-services
 
 [test-services] Press Ctrl-C here to stop containers started by this script.
 EOF

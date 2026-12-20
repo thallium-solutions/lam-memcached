@@ -27,6 +27,7 @@
 # expect: 25 passed, 0 failed, 25 total
 
 from @lam/memcached import Memcached
+from lamenv import Env
 from lamerrors import Error, Result
 from lamtest import Test
 
@@ -54,17 +55,17 @@ func run() -> Result[bool] {
     invalidAddressError: Error = invalidAddress.error
     Test.assertTrue(not invalidAddress.ok() and invalidAddressError.kind == "MemcachedArgumentError", "1 empty address is a typed argument error")
 
-    plain: Memcached = Memcached.connect("localhost:11211")?
+    plain: Memcached = Memcached.connect(Env.getOr("LAM_TEST_MEMCACHED_ADDR", "localhost:11211"))?
     _ = cleanup(plain, plainKeys)?
     plainNoop: bool = plain.noop()?
     Test.assertTrue(plainNoop, "2 unauthenticated connect performs a NOOP")
 
-    secondAuth: Result[Memcached] = Memcached.connect("localhost:11212", username = "memuser", password = "mempass123")
+    secondAuth: Result[Memcached] = Memcached.connect(Env.getOr("LAM_TEST_MEMCACHED_AUTH_ADDR", "localhost:11212"), username = "memuser", password = "mempass123")
     Test.assertTrue(secondAuth.ok(), "3 independent authenticated connects succeed")
     secondAuthClient: Memcached = secondAuth?
     _ = secondAuthClient.close()?
 
-    auth: Memcached = Memcached.connect("localhost:11212", username = "memuser", password = "mempass123")?
+    auth: Memcached = Memcached.connect(Env.getOr("LAM_TEST_MEMCACHED_AUTH_ADDR", "localhost:11212"), username = "memuser", password = "mempass123")?
     _ = cleanup(auth, [authKey])?
     authNoop: bool = auth.noop()?
     Test.assertTrue(authNoop, "4 authenticated connect performs a NOOP")

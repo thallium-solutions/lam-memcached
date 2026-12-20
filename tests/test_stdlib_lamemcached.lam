@@ -25,13 +25,14 @@
 # expect: flushed-get-error: true
 
 from @lam/memcached import Memcached
+from lamenv import Env
 from lamerrors import Result
 
 func run() -> Result[bool] {
     invalid: Result[Memcached] = Memcached.connect("")
     print("connect-error: " + str(not invalid.ok()))
 
-    m: Memcached = Memcached.connect("localhost:11211")?
+    m: Memcached = Memcached.connect(Env.getOr("LAM_TEST_MEMCACHED_ADDR", "localhost:11211"))?
     _ = m.flush()?
 
     missing: Result[str] = m.get("does-not-exist")
